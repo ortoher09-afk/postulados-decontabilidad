@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma de Postulados Básicos</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f7fa;margin:0}
+header{background:#0f4c81;color:white;padding:20px;text-align:center}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+input,textarea{width:100%;padding:8px;margin:5px 0}
+button{padding:10px 15px;margin:5px;cursor:pointer}
+.question{border:1px solid #ddd;padding:10px;margin:10px 0;border-radius:8px}
+img{max-width:300px}
+</style>
+</head>
+<body>
+<header>
+<h1>Plataforma Educativa de Postulados Básicos</h1>
+<p>Con Panel de Administración</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Panel de Administración</h2>
+
+<label>Pregunta</label>
+<textarea id="pregunta"></textarea>
+
+<label>Respuesta Correcta</label>
+<input id="respuesta">
+
+<label>URL de Imagen (opcional)</label>
+<input id="imagen">
+
+<button onclick="agregarPregunta()">Agregar Pregunta</button>
+<button onclick="localStorage.clear();location.reload()">Borrar Todo</button>
+</div>
+
+<div class="card">
+<h2>Banco de Preguntas</h2>
+<div id="preguntas"></div>
+</div>
+
+</div>
+
+<script>
+let preguntas = JSON.parse(localStorage.getItem("preguntas") || "[]");
+
+function guardar(){
+ localStorage.setItem("preguntas", JSON.stringify(preguntas));
+}
+
+function render(){
+ let html="";
+ preguntas.forEach((p,i)=>{
+   html+=`
+   <div class='question'>
+      <h3>Pregunta ${i+1}</h3>
+      <p>${p.texto}</p>
+      ${p.imagen ? `<img src="${p.imagen}">` : ""}
+      <p><b>Respuesta:</b> ${p.respuesta}</p>
+      <button onclick="eliminar(${i})">Eliminar</button>
+   </div>`;
+ });
+ document.getElementById("preguntas").innerHTML=html;
+}
+
+function agregarPregunta(){
+ let p={
+  texto:document.getElementById("pregunta").value,
+  respuesta:document.getElementById("respuesta").value,
+  imagen:document.getElementById("imagen").value
+ };
+ preguntas.push(p);
+ guardar();
+ render();
+}
+
+function eliminar(i){
+ preguntas.splice(i,1);
+ guardar();
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
